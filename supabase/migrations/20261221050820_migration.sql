@@ -1,0 +1,1 @@
+UPDATE public.profiles SET role = 'admin' WHERE id IN (SELECT id FROM auth.users WHERE email = '6309602215246@accounts.growfund.app');
