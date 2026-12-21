@@ -64,7 +64,13 @@ const Auth = () => {
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
-          options: { data: { full_name: fullName.trim(), phone: `${dial}${cleanPhone}` } },
+          options: {
+            data: {
+              full_name: fullName.trim(),
+              phone: `${dial}${cleanPhone}`,
+              ref: searchParams.get('ref') ?? '',
+            },
+          },
         });
         if (error) throw error;
         if (!data.session) {
@@ -72,7 +78,7 @@ const Auth = () => {
           switchMode('login');
           return;
         }
-        toast.success('Welcome to GrowFund!');
+        toast.success('Welcome to Wealth Finance!');
         navigate('/');
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -98,7 +104,7 @@ const Auth = () => {
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-rust text-brand-surface">
               <TrendingUp className="h-5 w-5" />
             </div>
-            <span className="text-2xl font-bold">GrowFund</span>
+            <span className="text-2xl font-bold">Wealth Finance</span>
           </div>
           <p className="mt-4 text-sm opacity-90">Grow your money, step by step.</p>
           <h1 className="mt-8 text-3xl font-bold">{mode === 'register' ? 'Register' : 'Login'}</h1>
