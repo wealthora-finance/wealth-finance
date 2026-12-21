@@ -1,0 +1,1 @@
+UPDATE auth.users SET email = '63' || substr(email, 4), updated_at = now() WHERE email LIKE '630%@accounts.growfund.app';

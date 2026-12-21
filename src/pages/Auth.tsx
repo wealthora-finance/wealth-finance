@@ -39,7 +39,7 @@ const Auth = () => {
   const switchMode = (next: 'login' | 'register') =>
     setSearchParams(next === 'register' ? { mode: 'register' } : {});
 
-  const cleanPhone = phone.replace(/\D/g, '');
+  const cleanPhone = phone.replace(/\D/g, '').replace(/^0+/, '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
