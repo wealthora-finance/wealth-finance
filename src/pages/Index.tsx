@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { Link } from 'react-router-dom';
 
 const plans = [
   { name: 'Starter', rate: '6% / year', min: '$500', term: '12 months' },
@@ -48,9 +49,12 @@ const Index = () => {
                 Admin
               </button>
             </div>
-            <button className="min-h-[44px] rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90">
+            <Link
+              to="/auth?mode=register"
+              className="flex min-h-[44px] items-center rounded-lg bg-primary px-4 text-sm font-semibold text-primary-foreground transition-opacity hover:opacity-90"
+            >
               Sign up
-            </button>
+            </Link>
           </div>
         </div>
       </header>

@@ -2,12 +2,12 @@ import type { Config } from "tailwindcss";
 
 export default {
 	darkMode: ["class"],
-	content: [
+	content: ["./src/**/*.{ts,tsx,js,jsx}", ...([
 		"./pages/**/*.{ts,tsx}",
 		"./components/**/*.{ts,tsx}",
 		"./app/**/*.{ts,tsx}",
 		"./src/**/*.{ts,tsx}",
-	],
+	])],
 	prefix: "",
 	theme: {
 		container: {
@@ -19,6 +19,15 @@ export default {
 		},
 		extend: {
 			colors: {
+				brand: {
+					green: 'hsl(var(--brand-green))',
+					mint: 'hsl(var(--brand-mint))',
+					rust: 'hsl(var(--brand-rust))',
+					surface: 'hsl(var(--brand-surface))',
+					'surface-foreground': 'hsl(var(--brand-surface-foreground))',
+					'surface-muted': 'hsl(var(--brand-surface-muted))',
+					'surface-muted-foreground': 'hsl(var(--brand-surface-muted-foreground))'
+				},
 				border: 'hsl(var(--border))',
 				input: 'hsl(var(--input))',
 				ring: 'hsl(var(--ring))',
