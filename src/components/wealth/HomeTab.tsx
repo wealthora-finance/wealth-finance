@@ -1,7 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Bell, Wallet, TrendingUp, Users, Gift } from 'lucide-react';
+import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
+import { Button } from '@/components/ui/button';
 import { peso } from '@/lib/wealth';
 
 interface Stats {
@@ -9,6 +11,38 @@ interface Stats {
   totalIncome: number;
   teamCount: number;
 }
+
+const CheckIn = ({ onDone }: { onDone: () => Promise<void> }) => {
+  const [busy, setBusy] = useState(false);
+  const [done, setDone] = useState(false);
+
+  const checkIn = async () => {
+    if (!supabase) return;
+    setBusy(true);
+    const { data, error } = await supabase.rpc('daily_checkin');
+    setBusy(false);
+    if (error) {
+      if (error.message.includes('Already checked in')) setDone(true);
+      toast.error(error.message.includes('Already') ? 'You already checked in today' : 'Check-in failed, please try again');
+      return;
+    }
+    setDone(true);
+    toast.success(`You received ${peso(Number(data))}`);
+    await onDone();
+  };
+
+  return (
+    <section className="flex items-center justify-between rounded-2xl border border-border bg-card p-4">
+      <div>
+        <p className="font-semibold text-foreground">Daily check-in</p>
+        <p className="text-xs text-muted-foreground">Get a bonus of ₱2 to ₱10 every day</p>
+      </div>
+      <Button onClick={checkIn} disabled={busy || done} className="min-h-[44px] rounded-full bg-brand-rust px-5 font-semibold text-brand-green hover:opacity-90">
+        {done ? 'Done today' : busy ? 'Please wait…' : 'Check in'}
+      </Button>
+    </section>
+  );
+};
 
 const HomeTab = ({ onGo }: { onGo: (tab: 'bots' | 'team' | 'me') => void }) => {
   const { profile, refresh } = useAuth();
@@ -72,6 +106,8 @@ const HomeTab = ({ onGo }: { onGo: (tab: 'bots' | 'team' | 'me') => void }) => {
           </button>
         </div>
       </section>
+
+      <CheckIn onDone={refresh} />
 
       <section className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border bg-card p-4">
