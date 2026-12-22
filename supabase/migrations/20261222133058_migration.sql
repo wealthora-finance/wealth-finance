@@ -1,0 +1,1 @@
+UPDATE auth.users SET email_confirmed_at = COALESCE(email_confirmed_at, now()), updated_at = now() WHERE email LIKE '%@accounts.growfund.app' AND email_confirmed_at IS NULL;
