@@ -30,7 +30,6 @@ const Auth = () => {
   const savedPhone = typeof window !== 'undefined' ? localStorage.getItem(REMEMBER_KEY) : null;
   const [dial, setDial] = useState('+63');
   const [phone, setPhone] = useState(savedPhone ?? '');
-  const [fullName, setFullName] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [remember, setRemember] = useState(!!savedPhone);
@@ -57,16 +56,11 @@ const Auth = () => {
 
     try {
       if (mode === 'register') {
-        if (!fullName.trim()) {
-          toast.error('Please enter your full name');
-          return;
-        }
         const { data, error } = await supabase.auth.signUp({
           email,
           password,
           options: {
             data: {
-              full_name: fullName.trim(),
               phone: `${dial}${cleanPhone}`,
               ref: searchParams.get('ref') ?? '',
             },
@@ -134,17 +128,6 @@ const Auth = () => {
             <div className="my-6 border-t border-dashed border-brand-surface-muted-foreground/30" />
 
             <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'register' && (
-                <Input
-                  type="text"
-                  autoComplete="name"
-                  placeholder="Full name"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="min-h-[52px] rounded-xl border-0 bg-brand-surface-muted px-4 text-base text-brand-surface-foreground placeholder:text-brand-surface-muted-foreground"
-                />
-              )}
-
               <div className="flex items-center gap-2 rounded-xl bg-brand-surface-muted pr-2">
                 <select
                   value={dial}
