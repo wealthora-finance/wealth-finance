@@ -29,7 +29,7 @@ const TeamTab = () => {
     supabase.rpc('my_team').then(({ data }) => setMembers((data as Member[]) ?? []));
   }, [profile?.id]);
 
-  const link = 'https://grilbott.com/grid/register.html?code=ZPKUTXA6JZ';
+  const link = 'https://wealthfinance.com/fince/register.html?code=ZPKUTXA6JZ';
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);
