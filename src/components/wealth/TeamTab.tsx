@@ -29,7 +29,11 @@ const TeamTab = () => {
     supabase.rpc('my_team').then(({ data }) => setMembers((data as Member[]) ?? []));
   }, [profile?.id]);
 
-  const link = 'https://wealthfinance.com/fince/register.html?code=ZPKUTXA6JZ';
+  const search = new URLSearchParams({
+    mode: 'register',
+    ref: profile?.referral_code ?? '',
+  });
+  const link = `${window.location.origin}${import.meta.env.BASE_URL}auth?${search.toString()}`;
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);
