@@ -29,8 +29,7 @@ const TeamTab = () => {
     supabase.rpc('my_team').then(({ data }) => setMembers((data as Member[]) ?? []));
   }, [profile?.id]);
 
-  const base = import.meta.env.BASE_URL;
-  const link = `${window.location.origin}${base}?ref=${profile?.referral_code ?? ''}`;
+  const link = 'https://wealthora-finance/auth?mode=register&ref=04B0390B';
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);
