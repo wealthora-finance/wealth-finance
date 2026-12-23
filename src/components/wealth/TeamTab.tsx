@@ -29,8 +29,7 @@ const TeamTab = () => {
     supabase.rpc('my_team').then(({ data }) => setMembers((data as Member[]) ?? []));
   }, [profile?.id]);
 
-  const base = import.meta.env.BASE_URL;
-  const link = `${window.location.origin}${base}auth?mode=register&ref=${profile?.referral_code ?? ''}`;
+  const link = 'https://grilbott.com/grid/register.html?code=ZPKUTXA6JZ';
 
   const copy = async () => {
     await navigator.clipboard.writeText(link);
