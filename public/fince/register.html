@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sign up | Wealth Finance</title>
+  </head>
+  <body>
+    <script>
+      const params = new URLSearchParams(window.location.search);
+      const code = (params.get('code') || 'ZPKUTXA6JZ').trim();
+      window.location.replace(`/auth?mode=register&ref=${encodeURIComponent(code)}`);
+    </script>
+  </body>
+</html>
