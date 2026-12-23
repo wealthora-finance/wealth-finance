@@ -7,7 +7,12 @@ import { useAuth } from '@/context/AuthContext';
 import { peso, fmtDateTime, TX_LABEL } from '@/lib/wealth';
 import { cn } from '@/lib/utils';
 
-export const PAYMENT_ACCOUNT = { method: 'GCash', name: 'Wealth Finance', number: '0917 000 0000' };
+const PAYMENT_ACCOUNTS = {
+  Maya: { number: '09602215246' },
+  GCash: { number: '09602215246' },
+} as const;
+
+type PaymentMethod = keyof typeof PAYMENT_ACCOUNTS;
 
 interface Tx {
   id: string;
@@ -28,6 +33,7 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
   const [mode, setMode] = useState<'none' | 'deposit' | 'withdraw'>('none');
   const [amount, setAmount] = useState('');
   const [reference, setReference] = useState('');
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('GCash');
   const [account, setAccount] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -52,7 +58,7 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
     setBusy(true);
     const { error } =
       mode === 'deposit'
-        ? await supabase.rpc('request_deposit', { p_amount: value, p_method: PAYMENT_ACCOUNT.method, p_reference: reference })
+        ? await supabase.rpc('request_deposit', { p_amount: value, p_method: paymentMethod, p_reference: reference })
         : await supabase.rpc('request_withdrawal', { p_amount: value, p_method: 'GCash', p_account: account });
     setBusy(false);
     if (error) {
@@ -105,8 +111,21 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
       {mode === 'deposit' && (
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <p className="text-sm text-muted-foreground">
-            Send your payment to <span className="font-semibold text-foreground">{PAYMENT_ACCOUNT.method} {PAYMENT_ACCOUNT.number}</span> ({PAYMENT_ACCOUNT.name}), then enter the amount and reference number.
+            Send your payment to <span className="font-semibold text-foreground">{paymentMethod} {PAYMENT_ACCOUNTS[paymentMethod].number}</span>, then enter the amount and reference number.
           </p>
+          <select
+            value={paymentMethod}
+            onChange={(e) => {
+              if (e.target.value === 'Maya' || e.target.value === 'GCash') {
+                setPaymentMethod(e.target.value);
+              }
+            }}
+            aria-label="Deposit payment method"
+            className={inputClass}
+          >
+            <option value="Maya">Maya</option>
+            <option value="GCash">GCash</option>
+          </select>
           <input className={inputClass} type="number" min={100} placeholder="Amount (min ₱100)" value={amount} onChange={(e) => setAmount(e.target.value)} />
           <input className={inputClass} placeholder="Reference number" value={reference} onChange={(e) => setReference(e.target.value)} />
           <button type="button" disabled={busy} onClick={submit} className="min-h-[48px] w-full rounded-full bg-brand-green font-semibold text-brand-surface disabled:opacity-60">

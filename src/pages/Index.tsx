@@ -7,6 +7,7 @@ import HomeTab from '@/components/wealth/HomeTab';
 import BotsTab from '@/components/wealth/BotsTab';
 import TeamTab from '@/components/wealth/TeamTab';
 import MeTab from '@/components/wealth/MeTab';
+import SupportChat from '@/components/wealth/SupportChat';
 import { cn } from '@/lib/utils';
 
 type Tab = 'home' | 'bots' | 'team' | 'me';
@@ -76,6 +77,8 @@ const Index = () => {
           );
         })}
       </nav>
+
+      <SupportChat />
 
       {/* Quick link for the admin panel (shown to admins only via redirect above) */}
       <Link to="/admin" className="hidden" aria-hidden="true" tabIndex={-1}>
