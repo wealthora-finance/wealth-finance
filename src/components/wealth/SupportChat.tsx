@@ -8,6 +8,31 @@ interface ChatMessage {
   content: string;
 }
 
+const faqReply = (question: string) => {
+  const text = question.toLowerCase();
+
+  if (/\b(deposit|maya|gcash|payment|pay)\b/.test(text)) {
+    return 'For a deposit, choose Maya or GCash in the deposit form. Both use account number 09602215246. Enter at least ₱100 and the payment reference number; an admin reviews the request.';
+  }
+  if (/\b(withdraw|withdrawal|cash out)\b/.test(text)) {
+    return 'Withdrawals require at least ₱100 and are reviewed by an admin. Enter your receiving account details in the withdrawal form. Never share your password.';
+  }
+  if (/\b(sign.?up|register|bonus|bunos)\b/.test(text)) {
+    return 'New accounts receive a one-time ₱100 sign-up bonus when the account is created.';
+  }
+  if (/\b(daily|check.?in)\b/.test(text)) {
+    return 'Use Daily check-in on the Home screen once each day to receive a bonus of ₱2 to ₱10.';
+  }
+  if (/\b(invite|referral|team|invite code)\b/.test(text)) {
+    return 'Open the Team section and choose Copy invite link to share your personal referral link.';
+  }
+  if (/\b(login|log in|sign.?in|password|phone|account)\b/.test(text)) {
+    return 'Sign in with the country code and phone number used when registering, plus your password. Never share your password in chat.';
+  }
+
+  return 'I can answer basic questions about deposits, withdrawals, bonuses, daily check-in, login, and referrals. For account-specific help, contact the official support channel: https://t.me/+7U2yMTMPlrY3YmNl';
+};
+
 const SupportChat = () => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([
@@ -15,7 +40,7 @@ const SupportChat = () => {
   ]);
   const [draft, setDraft] = useState('');
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState('');
+  const [fallbackMode, setFallbackMode] = useState(false);
 
   const sendMessage = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -25,7 +50,12 @@ const SupportChat = () => {
     const nextMessages = [...messages, { role: 'user' as const, content }];
     setMessages(nextMessages);
     setDraft('');
-    setError('');
+
+    if (fallbackMode) {
+      setMessages((current) => [...current, { role: 'assistant', content: faqReply(content) }]);
+      return;
+    }
+
     setBusy(true);
 
     try {
@@ -40,8 +70,9 @@ const SupportChat = () => {
         throw new Error('Support did not return a reply. Please try again.');
       }
       setMessages((current) => [...current, { role: 'assistant', content: reply.trim() }]);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Support is temporarily unavailable. Please try again.');
+    } catch {
+      setFallbackMode(true);
+      setMessages((current) => [...current, { role: 'assistant', content: faqReply(content) }]);
     } finally {
       setBusy(false);
     }
@@ -70,6 +101,11 @@ const SupportChat = () => {
           </header>
 
           <div className="flex-1 space-y-3 overflow-y-auto p-4" aria-live="polite">
+            {fallbackMode && (
+              <p className="rounded-lg bg-brand-rust/15 px-3 py-2 text-xs text-foreground">
+                Basic FAQ mode: live chat is temporarily unavailable.
+              </p>
+            )}
             {messages.map((message, index) => (
               <p
                 key={`${index}-${message.role}`}
@@ -83,7 +119,6 @@ const SupportChat = () => {
               </p>
             ))}
             {busy && <p className="text-sm text-muted-foreground">Support is typing…</p>}
-            {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
           </div>
 
           <form onSubmit={sendMessage} className="flex items-center gap-2 border-t border-border p-3">
