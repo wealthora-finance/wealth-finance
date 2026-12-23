@@ -155,6 +155,15 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
         })}
       </section>
 
+      <a
+        href="https://t.me/+7U2yMTMPlrY3YmNl"
+        target="_blank"
+        rel="noopener noreferrer"
+        className="flex min-h-[48px] w-full items-center justify-center rounded-full bg-brand-green text-sm font-semibold text-brand-surface"
+      >
+        Join our official Telegram channel
+      </a>
+
       <button type="button" onClick={logout} className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold text-foreground">
         <LogOut className="h-4 w-4" /> Log out
       </button>
