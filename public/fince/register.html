@@ -9,7 +9,8 @@
     <script>
       const params = new URLSearchParams(window.location.search);
       const code = (params.get('code') || 'ZPKUTXA6JZ').trim();
-      window.location.replace(`/auth?mode=register&ref=${encodeURIComponent(code)}`);
+      const base = window.location.hostname.endsWith('github.io') ? '/wealth-finance/' : '/';
+      window.location.replace(`${base}auth?mode=register&ref=${encodeURIComponent(code)}`);
     </script>
   </body>
 </html>
