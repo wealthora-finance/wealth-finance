@@ -1,18 +1,11 @@
 import React, { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { LogOut, ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
+import { LogOut, ArrowUpFromLine } from 'lucide-react';
 import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { peso, fmtDateTime, TX_LABEL } from '@/lib/wealth';
 import { cn } from '@/lib/utils';
-
-const PAYMENT_ACCOUNTS = {
-  Maya: { number: '09602215246' },
-  GCash: { number: '09602215246' },
-} as const;
-
-type PaymentMethod = keyof typeof PAYMENT_ACCOUNTS;
 
 interface Tx {
   id: string;
@@ -30,10 +23,8 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
   const { profile } = useAuth();
   const navigate = useNavigate();
   const [txs, setTxs] = useState<Tx[]>([]);
-  const [mode, setMode] = useState<'none' | 'deposit' | 'withdraw'>('none');
+  const [mode, setMode] = useState<'none' | 'withdraw'>('none');
   const [amount, setAmount] = useState('');
-  const [reference, setReference] = useState('');
-  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('GCash');
   const [account, setAccount] = useState('');
   const [busy, setBusy] = useState(false);
 
@@ -56,19 +47,19 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
     if (!supabase) return;
     const value = Number(amount);
     setBusy(true);
-    const { error } =
-      mode === 'deposit'
-        ? await supabase.rpc('request_deposit', { p_amount: value, p_method: paymentMethod, p_reference: reference })
-        : await supabase.rpc('request_withdrawal', { p_amount: value, p_method: 'GCash', p_account: account });
+    const { error } = await supabase.rpc('request_withdrawal', {
+      p_amount: value,
+      p_method: 'GCash',
+      p_account: account,
+    });
     setBusy(false);
     if (error) {
       toast.error(error.message);
       return;
     }
-    toast.success(mode === 'deposit' ? 'Deposit request sent for review' : 'Withdrawal request sent for review');
+    toast.success('Withdrawal request sent for review');
     setMode('none');
     setAmount('');
-    setReference('');
     setAccount('');
     await load();
     onChanged();
@@ -91,13 +82,9 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
         <p className="text-xs uppercase tracking-wide opacity-80">Wallet balance</p>
         <p className="text-4xl font-bold">{peso(profile?.balance)}</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
-          <button
-            type="button"
-            onClick={() => setMode(mode === 'deposit' ? 'none' : 'deposit')}
-            className="flex min-h-[48px] items-center justify-center gap-2 rounded-full bg-brand-mint text-sm font-semibold text-brand-green"
-          >
-            <ArrowDownToLine className="h-4 w-4" /> Deposit
-          </button>
+          <div className="flex min-h-[48px] items-center justify-center rounded-full bg-brand-surface/15 text-sm font-semibold text-brand-surface">
+            Deposits paused
+          </div>
           <button
             type="button"
             onClick={() => setMode(mode === 'withdraw' ? 'none' : 'withdraw')}
@@ -108,32 +95,6 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
         </div>
       </section>
 
-      {mode === 'deposit' && (
-        <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-          <p className="text-sm text-muted-foreground">
-            Send your payment to <span className="font-semibold text-foreground">{paymentMethod} {PAYMENT_ACCOUNTS[paymentMethod].number}</span>, then enter the amount and reference number.
-          </p>
-          <select
-            value={paymentMethod}
-            onChange={(e) => {
-              if (e.target.value === 'Maya' || e.target.value === 'GCash') {
-                setPaymentMethod(e.target.value);
-              }
-            }}
-            aria-label="Deposit payment method"
-            className={inputClass}
-          >
-            <option value="Maya">Maya</option>
-            <option value="GCash">GCash</option>
-          </select>
-          <input className={inputClass} type="number" min={100} placeholder="Amount (min ₱100)" value={amount} onChange={(e) => setAmount(e.target.value)} />
-          <input className={inputClass} placeholder="Reference number" value={reference} onChange={(e) => setReference(e.target.value)} />
-          <button type="button" disabled={busy} onClick={submit} className="min-h-[48px] w-full rounded-full bg-brand-green font-semibold text-brand-surface disabled:opacity-60">
-            Submit deposit
-          </button>
-        </section>
-      )}
-
       {mode === 'withdraw' && (
         <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
           <input className={inputClass} type="number" min={100} placeholder="Amount (min ₱100)" value={amount} onChange={(e) => setAmount(e.target.value)} />
@@ -143,6 +104,10 @@ const MeTab = ({ onChanged }: { onChanged: () => void }) => {
           </button>
         </section>
       )}
+
+      <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        Deposits are paused. Withdrawal requests remain available for existing customers.
+      </p>
 
       <section className="space-y-3">
         <h3 className="text-sm font-semibold uppercase tracking-wide text-muted-foreground">Transactions</h3>

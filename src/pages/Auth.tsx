@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 import { supabase } from '@/lib/supabase';
 import { Input } from '@/components/ui/input';
 import { cn } from '@/lib/utils';
+import { REAL_MONEY_LAUNCH_ENABLED } from '@/lib/launch-status';
 
 const countryCodes = [
   { dial: '+63', flag: '🇵🇭' },
@@ -25,7 +26,8 @@ const toLoginEmail = (dial: string, phone: string) =>
 const Auth = () => {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
-  const mode: 'login' | 'register' = searchParams.get('mode') === 'register' ? 'register' : 'login';
+  const mode: 'login' | 'register' =
+    REAL_MONEY_LAUNCH_ENABLED && searchParams.get('mode') === 'register' ? 'register' : 'login';
 
   const savedPhone = typeof window !== 'undefined' ? localStorage.getItem(REMEMBER_KEY) : null;
   const [dial, setDial] = useState('+63');
@@ -36,13 +38,19 @@ const Auth = () => {
   const [loading, setLoading] = useState(false);
 
   const switchMode = (next: 'login' | 'register') =>
-    setSearchParams(next === 'register' ? { mode: 'register' } : {});
+    setSearchParams(
+      next === 'register' && REAL_MONEY_LAUNCH_ENABLED ? { mode: 'register' } : {}
+    );
 
   const cleanPhone = phone.replace(/\D/g, '').replace(/^0+/, '');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!supabase) return;
+    if (mode === 'register' && !REAL_MONEY_LAUNCH_ENABLED) {
+      toast.error('New registrations are currently paused.');
+      return;
+    }
     if (cleanPhone.length < 6) {
       toast.error('Please enter a valid phone number');
       return;
@@ -100,15 +108,20 @@ const Auth = () => {
             </div>
             <span className="text-2xl font-bold">Wealth Finance</span>
           </div>
-          <p className="mt-4 text-sm opacity-90">Grow your money, step by step.</p>
+          <p className="mt-4 text-sm opacity-90">Sign in to manage your existing account.</p>
           <h1 className="mt-8 text-3xl font-bold">{mode === 'register' ? 'Register' : 'Login'}</h1>
+          {!REAL_MONEY_LAUNCH_ENABLED && (
+            <p className="mt-3 rounded-xl bg-brand-surface/15 p-3 text-sm">
+              New customer registration is paused while production readiness is completed.
+            </p>
+          )}
         </header>
 
         <div className="mt-8 overflow-hidden rounded-2xl bg-brand-surface shadow-xl">
           <div className="h-1.5 bg-brand-rust" />
           <div className="px-5 py-6">
-            <div className="grid grid-cols-2 gap-3">
-              {(['login', 'register'] as const).map((tab) => (
+            <div className={cn('grid gap-3', REAL_MONEY_LAUNCH_ENABLED ? 'grid-cols-2' : 'grid-cols-1')}>
+              {(REAL_MONEY_LAUNCH_ENABLED ? ['login', 'register'] as const : ['login'] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
@@ -198,31 +211,33 @@ const Auth = () => {
               )}
             </form>
 
-            <p className="mt-6 text-center text-sm text-brand-surface-muted-foreground">
-              {mode === 'login' ? (
-                <>
-                  New user?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('register')}
-                    className="font-semibold text-brand-rust underline-offset-4 hover:underline"
-                  >
-                    Register
-                  </button>
-                </>
-              ) : (
-                <>
-                  Already have an account?{' '}
-                  <button
-                    type="button"
-                    onClick={() => switchMode('login')}
-                    className="font-semibold text-brand-rust underline-offset-4 hover:underline"
-                  >
-                    Login
-                  </button>
-                </>
-              )}
-            </p>
+            {REAL_MONEY_LAUNCH_ENABLED && (
+              <p className="mt-6 text-center text-sm text-brand-surface-muted-foreground">
+                {mode === 'login' ? (
+                  <>
+                    New user?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode('register')}
+                      className="font-semibold text-brand-rust underline-offset-4 hover:underline"
+                    >
+                      Register
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    Already have an account?{' '}
+                    <button
+                      type="button"
+                      onClick={() => switchMode('login')}
+                      className="font-semibold text-brand-rust underline-offset-4 hover:underline"
+                    >
+                      Login
+                    </button>
+                  </>
+                )}
+              </p>
+            )}
           </div>
         </div>
 

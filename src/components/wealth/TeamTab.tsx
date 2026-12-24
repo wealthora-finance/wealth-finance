@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Copy, Users } from 'lucide-react';
-import { toast } from 'sonner';
+import { Users } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { peso, fmtDate } from '@/lib/wealth';
@@ -13,29 +12,16 @@ interface Member {
   invested: number;
 }
 
-const RATES = [
-  { lvl: 1, label: 'Direct invites', rate: '30%' },
-  { lvl: 2, label: 'Their invites', rate: '2%' },
-  { lvl: 3, label: 'Third level', rate: '1%' },
-];
-
 const TeamTab = () => {
   const { profile } = useAuth();
   const [members, setMembers] = useState<Member[]>([]);
   const [level, setLevel] = useState(1);
+  const profileId = profile?.id;
 
   useEffect(() => {
-    if (!supabase || !profile) return;
+    if (!supabase || !profileId) return;
     supabase.rpc('my_team').then(({ data }) => setMembers((data as Member[]) ?? []));
-  }, [profile?.id]);
-
-  const search = new URLSearchParams({ code: profile?.referral_code ?? '' });
-  const link = `${window.location.origin}${import.meta.env.BASE_URL}fince/register.html?${search}`;
-
-  const copy = async () => {
-    await navigator.clipboard.writeText(link);
-    toast.success('Invite link copied');
-  };
+  }, [profileId]);
 
   const shown = members.filter((m) => m.lvl === level);
 
@@ -43,34 +29,19 @@ const TeamTab = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl font-bold text-foreground">My team</h2>
-        <p className="text-sm text-muted-foreground">Earn commissions when your team buys bots.</p>
+        <p className="text-sm text-muted-foreground">Referral rewards are paused.</p>
       </div>
 
       <section className="rounded-2xl bg-brand-green p-5 text-brand-surface">
         <p className="text-xs uppercase tracking-wide opacity-80">Total members</p>
         <p className="text-4xl font-bold">{members.length}</p>
-        <div className="mt-4 grid grid-cols-3 gap-2">
-          {RATES.map((r) => (
-            <div key={r.lvl} className="rounded-xl bg-brand-surface/10 p-3 text-center">
-              <p className="text-xs opacity-80">L{r.lvl} · {r.label}</p>
-              <p className="text-lg font-bold text-brand-rust">{r.rate}</p>
-              <p className="text-xs opacity-80">{members.filter((m) => m.lvl === r.lvl).length} members</p>
-            </div>
-          ))}
-        </div>
       </section>
 
       <section className="space-y-3 rounded-2xl border border-border bg-card p-5">
-        <p className="font-semibold text-foreground">Invite friends</p>
-        <p className="break-all rounded-lg bg-muted px-3 py-2 text-xs text-muted-foreground">{link}</p>
-        <button
-          type="button"
-          onClick={copy}
-          className="flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full bg-brand-green text-sm font-semibold text-brand-surface hover:opacity-90"
-        >
-          <Copy className="h-4 w-4" /> Copy invite link
-        </button>
-        <p className="text-center text-xs text-muted-foreground">Your code: {profile?.referral_code}</p>
+        <p className="font-semibold text-foreground">Invitations are paused</p>
+        <p className="text-sm text-muted-foreground">
+          New accounts and referral rewards are unavailable while production readiness is completed.
+        </p>
       </section>
 
       <section className="space-y-3">

@@ -1,12 +1,13 @@
+import { requireAuthenticatedUser } from '../_shared/auth.ts';
+
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, GET, OPTIONS, PUT, DELETE',
 };
 
-const SYSTEM_PROMPT = `You are the friendly customer service assistant for Wealth Finance, an investment platform.
-Help customers with: signing up and logging in, daily check-in bonus (₱2 to ₱10 per day), buying bots (Sprout ₱300 up to Captain ₱20,000, each paying a daily output for 60 days), bot income (collected automatically when they open the app), team referrals (commissions of 30% level 1, 2% level 2, 1% level 3 on first purchases), deposits (send payment to the listed GCash account and submit the reference number, minimum ₱100) and withdrawals (minimum ₱100, reviewed by admin).
-Be short, warm and clear. Use simple words. If a question needs account-specific action, a human admin reviews deposits and withdrawals. Never ask for passwords. Never promise guaranteed returns. If you do not know something, say so and suggest contacting the official Telegram channel.`;
+const SYSTEM_PROMPT = `You are the customer support assistant for Wealth Finance.
+New customer registration, deposits, bot purchases, referral rewards, and promotional bonuses are paused. Do not provide payment details or invite people to send money. Explain that existing customers can submit withdrawal requests through their account; never promise a processing time or outcome. Do not describe bot output as guaranteed income or returns. Never ask for passwords or sensitive payment credentials. For account-specific help, direct the customer to the support team.`;
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {
@@ -17,6 +18,11 @@ const json = (body: unknown, status = 200) =>
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (req.method !== 'POST') return json({ error: 'Method not allowed' }, 405);
+
+  const authError = await requireAuthenticatedUser(req);
+  if (authError) {
+    return json(await authError.json(), authError.status);
+  }
 
   const apiKey = Deno.env.get('OPENAI_API_KEY');
   if (!apiKey) return json({ error: 'Support is not configured yet' }, 500);

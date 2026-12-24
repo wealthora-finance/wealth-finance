@@ -1,9 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import { Bell, Wallet, TrendingUp, Users, Gift } from 'lucide-react';
-import { toast } from 'sonner';
+import { Bell, Wallet, TrendingUp, Users } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
-import { Button } from '@/components/ui/button';
 import { peso } from '@/lib/wealth';
 
 interface Stats {
@@ -11,38 +9,6 @@ interface Stats {
   totalIncome: number;
   teamCount: number;
 }
-
-const CheckIn = ({ onDone }: { onDone: () => Promise<void> }) => {
-  const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState(false);
-
-  const checkIn = async () => {
-    if (!supabase) return;
-    setBusy(true);
-    const { data, error } = await supabase.rpc('daily_checkin');
-    setBusy(false);
-    if (error) {
-      if (error.message.includes('Already checked in')) setDone(true);
-      toast.error(error.message.includes('Already') ? 'You already checked in today' : 'Check-in failed, please try again');
-      return;
-    }
-    setDone(true);
-    toast.success(`You received ${peso(Number(data))}`);
-    await onDone();
-  };
-
-  return (
-    <section className="flex items-center justify-between rounded-2xl border border-border bg-card p-4">
-      <div>
-        <p className="font-semibold text-foreground">Daily check-in</p>
-        <p className="text-xs text-muted-foreground">Get a bonus of ₱2 to ₱10 every day</p>
-      </div>
-      <Button onClick={checkIn} disabled={busy || done} className="min-h-[44px] rounded-full bg-brand-rust px-5 font-semibold text-brand-green hover:opacity-90">
-        {done ? 'Done today' : busy ? 'Please wait…' : 'Check in'}
-      </Button>
-    </section>
-  );
-};
 
 const HomeTab = ({ onGo }: { onGo: (tab: 'bots' | 'team' | 'me') => void }) => {
   const { profile, refresh } = useAuth();
@@ -93,21 +59,23 @@ const HomeTab = ({ onGo }: { onGo: (tab: 'bots' | 'team' | 'me') => void }) => {
         </div>
       </div>
 
+      <p className="rounded-xl border border-border bg-card p-4 text-sm text-muted-foreground">
+        New accounts, deposits, bot purchases, and promotional rewards are paused.
+      </p>
+
       <section className="rounded-3xl bg-brand-green p-6 text-brand-surface shadow-lg">
         <p className="text-xs uppercase tracking-wide opacity-80">Wallet balance</p>
         <p className="mt-1 text-4xl font-bold">{peso(profile?.balance)}</p>
         <p className="mt-2 text-sm opacity-90">Earned today {peso(earnedToday)}</p>
         <div className="mt-5 grid grid-cols-2 gap-3">
           <button type="button" onClick={() => onGo('me')} className="min-h-[48px] rounded-full bg-brand-mint font-semibold text-brand-green">
-            Deposit
+            Account
           </button>
           <button type="button" onClick={() => onGo('bots')} className="min-h-[48px] rounded-full bg-brand-rust font-semibold text-brand-green">
-            Buy a bot
+            My bots
           </button>
         </div>
       </section>
-
-      <CheckIn onDone={refresh} />
 
       <section className="grid grid-cols-2 gap-3">
         <div className="rounded-2xl border border-border bg-card p-4">
@@ -126,9 +94,9 @@ const HomeTab = ({ onGo }: { onGo: (tab: 'bots' | 'team' | 'me') => void }) => {
           <p className="text-2xl font-bold text-foreground">{stats.teamCount}</p>
         </button>
         <button type="button" onClick={() => onGo('team')} className="rounded-2xl border border-border bg-card p-4 text-left">
-          <Gift className="mb-2 h-5 w-5 text-brand-rust" />
-          <p className="text-xs text-muted-foreground">Invite friends</p>
-          <p className="text-sm font-semibold text-foreground">Earn up to 30%</p>
+          <Users className="mb-2 h-5 w-5 text-brand-rust" />
+          <p className="text-xs text-muted-foreground">New customer accounts</p>
+          <p className="text-sm font-semibold text-foreground">Registration paused</p>
         </button>
       </section>
     </div>

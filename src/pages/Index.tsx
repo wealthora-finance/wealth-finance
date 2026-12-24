@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, Navigate, useSearchParams } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { Home, Bot, Users, UserCircle, TrendingUp, ShieldCheck } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
@@ -21,7 +21,6 @@ const TABS: { key: Tab; label: string; icon: React.ComponentType<{ className?: s
 
 const Index = () => {
   const { session, profile, ready, refresh } = useAuth();
-  const [searchParams] = useSearchParams();
   const [tab, setTab] = useState<Tab>('home');
 
   if (!supabase) {
@@ -33,10 +32,7 @@ const Index = () => {
   }
   if (!ready) return <div className="min-h-screen bg-background" />;
   if (!session) {
-    const ref = searchParams.get('ref') ?? '';
-    const search = new URLSearchParams({ mode: 'register' });
-    if (ref) search.set('ref', ref);
-    return <Navigate to={`/auth?${search.toString()}`} replace />;
+    return <Navigate to="/auth" replace />;
   }
   if (profile?.role === 'admin') return <Navigate to="/admin" replace />;
 
@@ -58,7 +54,7 @@ const Index = () => {
 
       <main className="mx-auto max-w-md px-4 pb-32 pt-5">
         {tab === 'home' && <HomeTab onGo={setTab} />}
-        {tab === 'bots' && <BotsTab onChanged={onChanged} />}
+        {tab === 'bots' && <BotsTab />}
         {tab === 'team' && <TeamTab />}
         {tab === 'me' && <MeTab onChanged={onChanged} />}
       </main>
